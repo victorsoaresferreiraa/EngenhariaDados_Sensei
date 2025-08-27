@@ -1,0 +1,96 @@
+# 🐳 Docker Compose Development Override
+# ====================================
+# Configurações específicas para desenvolvimento
+
+version: '3.8'
+
+services:
+  # ==========================================
+  # Aplicação - Modo Desenvolvimento
+  # ==========================================
+  app:
+    build:
+      target: development
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@db:5432/monitor_precos_dev
+      - ENVIRONMENT=development
+      - LOG_LEVEL=DEBUG
+      - ENABLE_MONITORING=true
+      - DEBUG=true
+    volumes:
+      # Mount do código para desenvolvimento com reload
+      - .:/app
+      - /app/__pycache__
+    command: ["streamlit", "run", "app.py", "--server.port=5000", "--server.address=0.0.0.0", "--server.runOnSave=true"]
+
+  # ==========================================
+  # Banco de Dados - Modo Desenvolvimento
+  # ==========================================
+  db:
+    environment:
+      POSTGRES_DB: monitor_precos_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    volumes:
+      # Volume temporário para desenvolvimento
+      - postgres_dev_data:/var/lib/postgresql/data
+
+  # ==========================================
+  # Ferramentas de Desenvolvimento
+  # ==========================================
+  
+  # pgAdmin para gerenciar banco
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: monitor-precos-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@empresa.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: 'False'
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+    networks:
+      - monitor-network
+    restart: unless-stopped
+
+  # MailHog para capturar emails em desenvolvimento
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: monitor-precos-mailhog
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    networks:
+      - monitor-network
+    restart: unless-stopped
+
+  # Jupyter para análise de dados
+  jupyter:
+    image: jupyter/datascience-notebook:latest
+    container_name: monitor-precos-jupyter
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - JUPYTER_TOKEN=development
+    volumes:
+      - .:/home/jovyan/work
+      - jupyter_data:/home/jovyan
+    ports:
+      - "8888:8888"
+    networks:
+      - monitor-network
+    restart: unless-stopped
+
+# ==========================================
+# Volumes para Desenvolvimento
+# ==========================================
+volumes:
+  postgres_dev_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+  jupyter_data:
+    driver: local

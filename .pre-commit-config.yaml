@@ -1,0 +1,156 @@
+# 🔧 Pre-commit Configuration
+# ==========================
+# Hooks executados automaticamente antes de cada commit
+
+repos:
+  # ==========================================
+  # Hooks Gerais
+  # ==========================================
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      # Verifica sintaxe de arquivos
+      - id: check-yaml
+        args: ['--unsafe']
+      - id: check-json
+      - id: check-toml
+      - id: check-xml
+      
+      # Verifica merge conflicts
+      - id: check-merge-conflict
+      
+      # Verifica arquivos grandes
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      
+      # Remove espaços em branco
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      
+      # Adiciona nova linha no final
+      - id: end-of-file-fixer
+      
+      # Verifica nomes de arquivos
+      - id: check-case-conflict
+      
+      # Impede commit na branch main
+      - id: no-commit-to-branch
+        args: ['--branch', 'main', '--branch', 'master']
+
+  # ==========================================
+  # Python - Formatação
+  # ==========================================
+  - repo: https://github.com/psf/black
+    rev: 23.11.0
+    hooks:
+      - id: black
+        language_version: python3.11
+        args: [--line-length=88]
+
+  # ==========================================
+  # Python - Import Sorting
+  # ==========================================
+  - repo: https://github.com/pycqa/isort
+    rev: 5.12.0
+    hooks:
+      - id: isort
+        args: ["--profile", "black", "--filter-files"]
+
+  # ==========================================
+  # Python - Linting
+  # ==========================================
+  - repo: https://github.com/pycqa/flake8
+    rev: 6.1.0
+    hooks:
+      - id: flake8
+        args: [--max-line-length=88, --extend-ignore=E203,W503]
+        additional_dependencies:
+          - flake8-docstrings
+          - flake8-bugbear
+          - flake8-comprehensions
+          - flake8-simplify
+
+  # ==========================================
+  # Python - Type Checking
+  # ==========================================
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.7.1
+    hooks:
+      - id: mypy
+        additional_dependencies:
+          - types-requests
+          - types-python-dateutil
+        args: [--ignore-missing-imports, --strict]
+
+  # ==========================================
+  # Segurança - Scan de Secrets
+  # ==========================================
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.4.0
+    hooks:
+      - id: detect-secrets
+        args: ['--baseline', '.secrets.baseline']
+        exclude: package.lock.json
+
+  # ==========================================
+  # Segurança - Vulnerabilidades Python
+  # ==========================================
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.7.5
+    hooks:
+      - id: bandit
+        args: ['-r', 'src/', '-f', 'json', '-o', 'bandit-report.json']
+        pass_filenames: false
+
+  # ==========================================
+  # Documentação
+  # ==========================================
+  - repo: https://github.com/pycqa/pydocstyle
+    rev: 6.3.0
+    hooks:
+      - id: pydocstyle
+        args: [--convention=google]
+        exclude: ^(tests/|migrations/)
+
+  # ==========================================
+  # Markdown
+  # ==========================================
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.37.0
+    hooks:
+      - id: markdownlint
+        args: [--fix]
+
+  # ==========================================
+  # Docker
+  # ==========================================
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.12.0
+    hooks:
+      - id: hadolint-docker
+        args: [--ignore, DL3008, --ignore, DL3009]
+
+  # ==========================================
+  # Commit Message
+  # ==========================================
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v3.12.0
+    hooks:
+      - id: commitizen
+      - id: commitizen-branch
+        stages: [push]
+
+# ==========================================
+# Configuração do CI
+# ==========================================
+ci:
+  autofix_commit_msg: |
+    [pre-commit.ci] auto fixes from pre-commit.com hooks
+    
+    for more information, see https://pre-commit.ci
+  autofix_prs: true
+  autoupdate_branch: ''
+  autoupdate_commit_msg: '[pre-commit.ci] pre-commit autoupdate'
+  autoupdate_schedule: weekly
+  skip: []
+  submodules: false

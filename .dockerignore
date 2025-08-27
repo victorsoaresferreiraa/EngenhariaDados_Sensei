@@ -1,0 +1,202 @@
+# 🐳 .dockerignore - Monitor de Preços Corporativo
+# ===============================================
+# Arquivos e diretórios a excluir do build do Docker
+
+# ==========================================
+# Git e Controle de Versão
+# ==========================================
+.git
+.gitignore
+.gitattributes
+**/.git
+**/.gitignore
+
+# ==========================================
+# Documentação
+# ==========================================
+README.md
+CHANGELOG.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
+docs/
+*.md
+
+# ==========================================
+# Docker
+# ==========================================
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ==========================================
+# Virtual Environments
+# ==========================================
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.virtualenv/
+.venv/
+
+# ==========================================
+# IDEs e Editores
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# Testes
+# ==========================================
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# ==========================================
+# Logs e Dados Temporários
+# ==========================================
+logs/
+*.log
+*.log.*
+temp/
+tmp/
+cache/
+.cache/
+
+# ==========================================
+# Dados Sensíveis
+# ==========================================
+.env
+.env.*
+!.env.example
+secrets.json
+config.json
+*.pem
+*.key
+*.crt
+
+# ==========================================
+# Dados de Aplicação
+# ==========================================
+data/
+backups/
+warehouse.db
+*.db
+*.sqlite
+*.sqlite3
+
+# ==========================================
+# Notebooks e Análises
+# ==========================================
+.ipynb_checkpoints
+*.ipynb
+.jupyter/
+
+# ==========================================
+# Node.js (se houver frontend)
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# ==========================================
+# CI/CD
+# ==========================================
+.github/
+.gitlab-ci.yml
+.circleci/
+.travis.yml
+Jenkinsfile
+
+# ==========================================
+# Monitoramento
+# ==========================================
+monitoring/
+grafana/
+prometheus/
+
+# ==========================================
+# Scripts de Deploy
+# ==========================================
+scripts/deploy/
+scripts/staging/
+scripts/production/
+
+# ==========================================
+# Arquivos de Configuração Local
+# ==========================================
+local_settings.py
+development.ini
+staging.ini
+
+# ==========================================
+# Replit Específico
+# ==========================================
+.replit
+replit.nix
+.upm/
+.breakpoints
+.replit-archive
+
+# ==========================================
+# Arquivos de Sistema
+# ==========================================
+.env.example
+.env.template
+*-sample.*
+*-example.*
+
+# ==========================================
+# Dados de Exemplo e Testes
+# ==========================================
+sample_data/
+test_data/
+fixtures/
+mock_data/
+
+# ==========================================
+# Relatórios e Exports
+# ==========================================
+reports/
+exports/
+output/
