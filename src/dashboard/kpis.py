@@ -325,6 +325,114 @@ class KPICalculator:
             self.logger.error(f"❌ Erro ao calcular ROI: {str(e)}")
             return {
                 'total_savings_30d': 0.0,
+                'estimated_cost': 100.0,
+                'roi_percentage': 0.0,
+                'savings_per_product': 0.0,
+                'payback_days': 999,
+                'break_even': False
+            }
+    
+    def get_top_deals(self, limit: int = 10) -> pd.DataFrame:
+        """
+        🎯 Retorna as melhores ofertas (maiores descontos) ativas
+        
+        TUTORIAL: ANÁLISE DE DADOS COM PANDAS
+        ====================================
+        
+        Esta função demonstra como:
+        1. Fazer consultas complexas com JOINs
+        2. Filtrar dados por critérios de negócio
+        3. Ordenar por múltiplos campos
+        4. Converter resultados SQL para DataFrame
+        5. Aplicar transformações de dados
+        
+        Args:
+            limit: Número máximo de ofertas a retornar
+            
+        Returns:
+            pd.DataFrame: Top ofertas com detalhes de economia
+        """
+        try:
+            with self.db_manager.get_session() as session:
+                from ..database.models import Product, PriceHistory
+                
+                # Busca ofertas com maior desconto dos últimos 7 dias
+                week_ago = datetime.now() - timedelta(days=7)
+                
+                top_deals_query = session.query(
+                    Product.name.label('product_name'),
+                    Product.url.label('product_url'),
+                    PriceHistory.original_price,
+                    PriceHistory.current_price,
+                    PriceHistory.discount_percentage,
+                    (PriceHistory.original_price - PriceHistory.current_price).label('savings_amount'),
+                    PriceHistory.timestamp
+                ).join(Product).filter(
+                    PriceHistory.timestamp >= week_ago,
+                    PriceHistory.discount_percentage >= self.calculation_config['deal_threshold'],
+                    PriceHistory.original_price.isnot(None),
+                    PriceHistory.current_price > 0,
+                    Product.is_active == True
+                ).order_by(
+                    PriceHistory.discount_percentage.desc(),
+                    (PriceHistory.original_price - PriceHistory.current_price).desc()
+                ).limit(limit)
+                
+                result = top_deals_query.all()
+                
+                if not result:
+                    self.logger.info("🎯 Nenhuma oferta encontrada no período")
+                    return pd.DataFrame()
+                
+                # Converte resultado para DataFrame
+                data = []
+                for row in result:
+                    data.append({
+                        'product_name': row.product_name,
+                        'product_url': row.product_url,
+                        'original_price': float(row.original_price or 0),
+                        'current_price': float(row.current_price or 0),
+                        'discount_percentage': float(row.discount_percentage or 0),
+                        'savings_amount': float(row.savings_amount or 0),
+                        'timestamp': row.timestamp,
+                        'deal_quality': self._classify_deal_quality(row.discount_percentage)
+                    })
+                
+                df = pd.DataFrame(data)
+                
+                # Adiciona rank baseado em economia
+                df['rank'] = range(1, len(df) + 1)
+                
+                self.logger.debug(f"🎯 Top {len(df)} ofertas carregadas")
+                return df
+                
+        except Exception as e:
+            self.logger.error(f"❌ Erro ao buscar top ofertas: {str(e)}")
+            return pd.DataFrame()
+    
+    def _classify_deal_quality(self, discount_percentage: float) -> str:
+        """
+        🏷️ Classifica qualidade da oferta baseada no desconto
+        
+        TUTORIAL: LÓGICA CONDICIONAL E CLASSIFICAÇÃO
+        ===========================================
+        
+        Args:
+            discount_percentage: Percentual de desconto
+            
+        Returns:
+            str: Classificação da oferta
+        """
+        if discount_percentage >= 50:
+            return "⭐⭐⭐ Excelente"
+        elif discount_percentage >= 30:
+            return "⭐⭐ Muito Boa"
+        elif discount_percentage >= 15:
+            return "⭐ Boa"
+        else:
+            return "📝 Regular"
+            return {
+                'total_savings_30d': 0.0,
                 'estimated_cost': 0.0,
                 'roi_percentage': 0.0,
                 'savings_per_product': 0.0,

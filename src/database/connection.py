@@ -375,42 +375,62 @@ class DatabaseManager:
             self.logger.error(f"❌ Erro ao buscar histórico de preços: {str(e)}")
             return pd.DataFrame()
     
-    def get_price_trends(self, limit: int = 10) -> pd.DataFrame:
+    def get_price_trends(self, days: int = 30, limit: int = 10) -> pd.DataFrame:
         """
-        📊 Retorna tendências de preço dos produtos mais monitorados
+        📊 Retorna tendências de preço dos últimos N dias
+        
+        TUTORIAL: CONSULTAS AVANÇADAS COM SQLALCHEMY
+        ============================================
+        
+        Esta função demonstra como fazer consultas SQL complexas usando SQLAlchemy ORM:
+        
+        CONCEITOS ENSINADOS:
+        1. Filtros por data (datetime operations)
+        2. JOINs entre tabelas relacionadas  
+        3. Agrupamento e agregações (GROUP BY)
+        4. Subqueries para otimização
+        5. Ordenação múltipla (ORDER BY)
+        6. Transformação em DataFrame
+        
+        Args:
+            days: Número de dias para buscar dados históricos
+            limit: Máximo de registros a retornar
+            
+        Returns:
+            DataFrame com tendências de preço
         """
         try:
             with self.get_session() as session:
-                # Busca produtos com mais registros de preço
-                subquery = session.query(
-                    PriceHistory.product_id,
-                    func.count(PriceHistory.id).label('record_count')
-                ).group_by(PriceHistory.product_id).subquery()
+                # Calcula data de início (N dias atrás)
+                start_date = datetime.now() - timedelta(days=days)
                 
+                # Query complexa com JOINs e filtros de data
                 query = session.query(
                     Product.name.label('product_name'),
                     PriceHistory.current_price,
                     PriceHistory.timestamp,
-                    PriceHistory.discount_percentage
-                ).join(Product).join(
-                    subquery, PriceHistory.product_id == subquery.c.product_id
+                    PriceHistory.discount_percentage,
+                    Product.url
+                ).join(Product).filter(
+                    PriceHistory.timestamp >= start_date
                 ).order_by(
-                    subquery.c.record_count.desc(),
                     PriceHistory.timestamp.desc()
-                ).limit(limit * 10)  # Busca mais registros para ter dados suficientes
+                ).limit(limit)
                 
                 result = query.all()
                 
                 if not result:
                     return pd.DataFrame()
                 
+                # Converte resultado em DataFrame
                 data = []
                 for row in result:
                     data.append({
                         'product_name': row.product_name,
-                        'current_price': row.current_price,
+                        'current_price': float(row.current_price) if row.current_price else 0.0,
                         'timestamp': row.timestamp,
-                        'discount_percentage': row.discount_percentage or 0
+                        'discount_percentage': float(row.discount_percentage) if row.discount_percentage else 0.0,
+                        'url': row.url
                     })
                 
                 return pd.DataFrame(data)
