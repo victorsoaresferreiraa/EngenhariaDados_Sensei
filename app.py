@@ -418,7 +418,7 @@ def show_executive_dashboard(system):
         price_trends = db_manager.get_price_trends(days=30)
         if not price_trends.empty:
             fig = components.create_price_trend_chart(price_trends)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
         else:
             st.info("Execute o pipeline ETL para ver dados históricos")
     
@@ -427,7 +427,7 @@ def show_executive_dashboard(system):
         top_deals = kpi_calculator.get_top_deals(limit=10)
         if not top_deals.empty:
             fig = components.create_savings_chart(top_deals)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
         else:
             st.info("Nenhuma economia registrada ainda")
 
@@ -500,7 +500,7 @@ def show_data_warehouse(system):
     
     with tab2:
         st.subheader("Histórico de Preços")
-        price_history = db_manager.get_recent_price_history(limit=100)
+        price_history = db_manager.get_price_history(limit=100)
         if not price_history.empty:
             st.dataframe(price_history, use_container_width=True)
         else:
@@ -508,7 +508,7 @@ def show_data_warehouse(system):
     
     with tab3:
         st.subheader("Jobs ETL Executados")
-        etl_jobs = db_manager.get_recent_etl_jobs(limit=50)
+        etl_jobs = db_manager.get_etl_jobs(limit=50)
         if not etl_jobs.empty:
             st.dataframe(etl_jobs, use_container_width=True)
         else:
@@ -534,7 +534,9 @@ def show_data_quality(system):
             for validation in results['validations']:
                 status_icon = "✅" if validation['status'] == 'passed' else "❌" if validation['status'] == 'failed' else "⚠️"
                 
-                with st.expander(f"{status_icon} {validation['rule_name']} - {validation['score']:.1f}%"):
+                rule_name = validation.get('rule_name', validation.get('name', 'Validação'))
+                score = validation.get('score', 0)
+                with st.expander(f"{status_icon} {rule_name} - {score:.1f}%"):
                     st.write(f"**Status:** {validation['status']}")
                     st.write(f"**Mensagem:** {validation['message']}")
                     if validation['suggestions']:
@@ -555,19 +557,19 @@ def show_monitoring(system):
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
-        cpu_usage = metrics.get_cpu_usage()
+        cpu_usage = metrics.collector.get_cpu_usage()
         st.metric("CPU", f"{cpu_usage:.1f}%")
     
     with col2:
-        memory_usage = metrics.get_memory_usage()
+        memory_usage = metrics.collector.get_memory_usage()
         st.metric("Memória", f"{memory_usage:.1f}%")
     
     with col3:
-        disk_usage = metrics.get_disk_usage()
+        disk_usage = metrics.collector.get_disk_usage()
         st.metric("Disco", f"{disk_usage:.1f}%")
     
     with col4:
-        active_connections = metrics.get_active_connections()
+        active_connections = metrics.collector.get_active_connections()
         st.metric("Conexões DB", active_connections)
 
 def show_administration(system):
