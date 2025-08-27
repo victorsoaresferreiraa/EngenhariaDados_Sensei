@@ -1,0 +1,149 @@
+Superscript: Projeto de Engenharia de Dados — “Monitor de Preços Inteligente”
+🎯 Objetivo do Projeto
+Criar um sistema que coleta preços de produtos de sites gratuitos, armazena os dados, analisa a variação ao longo do tempo, e gera alertas quando o preço cai. Tudo isso usando Python e ferramentas gratuitas. Esse projeto pode ser usado por qualquer pessoa que quer economizar dinheiro monitorando preços online.
+
+🧱 Etapa 1: Preparar o Terreno
+🧒 Como se fosse um brinquedo:
+Antes de montar um castelo de LEGO, você precisa da base. Aqui, a base é o ambiente de desenvolvimento.
+✅ O que instalar (gratuito):
+- Python 3.10+
+- VS Code ou qualquer editor de texto
+- Poetry para gerenciar dependências
+🧩 Comandos iniciais:
+poetry new monitor_precos
+cd monitor_precos
+poetry add requests beautifulsoup4 pandas matplotlib openpyxl
+
+
+
+🗂️ Etapa 2: Estrutura do Projeto
+monitor_precos/
+├── src/
+│   ├── coleta/
+│   │   └── scraper.py
+│   ├── armazenamento/
+│   │   └── banco.py
+│   ├── analise/
+│   │   └── graficos.py
+│   ├── alertas/
+│   │   └── notificacao.py
+│   └── main.py
+├── data/
+│   └── historico_precos.xlsx
+├── README.md
+├── pyproject.toml
+
+
+
+🐍 Etapa 3: Coleta de Dados (Web Scraping)
+🧒 Como se fosse um caça ao tesouro:
+Você vai visitar um site, procurar o preço, e guardar ele como se fosse uma moeda de ouro.
+📄 scraper.py
+import requests
+from bs4 import BeautifulSoup
+
+def coletar_preco(url):
+    resposta = requests.get(url)
+    sopa = BeautifulSoup(resposta.text, 'html.parser')
+    preco = sopa.find("span", class_="price").text.strip()
+    return float(preco.replace("R$", "").replace(",", "."))
+
+
+Use sites simples como buscape.com.br ou mercadolivre.com.br — sem login, sem API paga.
+
+
+📦 Etapa 4: Armazenamento dos Dados
+🧒 Como se fosse um diário:
+Você escreve o preço do dia em uma planilha para lembrar depois.
+📄 banco.py
+import pandas as pd
+from datetime import datetime
+import os
+
+CAMINHO = "data/historico_precos.xlsx"
+
+def salvar_preco(produto, preco):
+    hoje = datetime.now().strftime("%Y-%m-%d %H:%M")
+    novo_dado = pd.DataFrame([[produto, preco, hoje]], columns=["Produto", "Preço", "Data"])
+    
+    if os.path.exists(CAMINHO):
+        df = pd.read_excel(CAMINHO)
+        df = pd.concat([df, novo_dado], ignore_index=True)
+    else:
+        df = novo_dado
+
+    df.to_excel(CAMINHO, index=False)
+
+
+
+📊 Etapa 5: Análise e Visualização
+🧒 Como se fosse um gráfico de crescimento:
+Você desenha uma linha que mostra como o preço subiu ou desceu.
+📄 graficos.py
+import pandas as pd
+import matplotlib.pyplot as plt
+
+def gerar_grafico(produto):
+    df = pd.read_excel("data/historico_precos.xlsx")
+    df = df[df["Produto"] == produto]
+    df["Data"] = pd.to_datetime(df["Data"])
+    
+    plt.plot(df["Data"], df["Preço"], marker="o")
+    plt.title(f"Histórico de Preços - {produto}")
+    plt.xlabel("Data")
+    plt.ylabel("Preço (R$)")
+    plt.grid(True)
+    plt.show()
+
+
+
+🚨 Etapa 6: Alertas de Preço
+🧒 Como se fosse um alarme:
+Se o preço cair abaixo de um valor, você recebe um aviso.
+📄 notificacao.py
+def verificar_alerta(preco, preco_alvo):
+    if preco <= preco_alvo:
+        print(f"🔔 Alerta: o preço caiu para R${preco:.2f}!")
+
+
+
+🚀 Etapa 7: Ponto de Entrada
+📄 main.py
+from coleta.scraper import coletar_preco
+from armazenamento.banco import salvar_preco
+from analise.graficos import gerar_grafico
+from alertas.notificacao import verificar_alerta
+
+URL = "https://www.exemplo.com/produto"
+PRODUTO = "Fone Bluetooth"
+PRECO_ALVO = 150.00
+
+preco = coletar_preco(URL)
+salvar_preco(PRODUTO, preco)
+verificar_alerta(preco, PRECO_ALVO)
+gerar_grafico(PRODUTO)
+
+
+
+📚 Etapa 8: Aprendizado Contínuo
+🧒 Como se fosse subir de nível:
+Cada parte do projeto te ensina algo novo:
+|  |  | 
+|  |  | 
+|  |  | 
+|  |  | 
+|  |  | 
+|  |  | 
+|  |  | 
+
+
+
+🧠 Etapa 9: Expansões futuras
+- Monitorar múltiplos produtos
+- Exportar para CSV ou banco SQLite
+- Criar interface com Tkinter
+- Enviar alertas por e-mail (com smtplib)
+- Agendar execução automática (com schedule ou cron)
+
+Victor, esse projeto é seu laboratório. Com ele, você aprende engenharia de dados de verdade — coleta, armazenamento, análise, visualização e automação — tudo com Python e ferramentas gratuitas. E eu estarei aqui pra te guiar em cada passo.
+Se quiser, posso te ajudar a montar esse projeto agora mesmo, passo a passo. Vamos transformar você num especialista. 🧢💻📈
